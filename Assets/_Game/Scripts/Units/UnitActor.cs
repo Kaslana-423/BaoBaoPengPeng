@@ -4,6 +4,7 @@ using UnityEngine;
 namespace TuanziArena
 {
     public enum UnitTeam { Player, Enemy }
+    public enum UnitVisualState { Normal, Dragging, Dizzy }
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
@@ -15,6 +16,34 @@ namespace TuanziArena
         [SerializeField] private SpriteRenderer selectionIndicator;
 
         [SerializeField] public Sprite HeadSprite;
+        [SerializeField] public Sprite DragSprite;
+        [SerializeField] public Sprite DizzySprite;
+
+        [Header("角色外观（仅调整 Visual，不改变碰撞体）")]
+        [Tooltip("图片最长边相对碰撞体直径的比例。1 = 与直径一致。")]
+        [SerializeField, Min(0.1f)] private float visualSizeRatio = 1.15f;
+        [Tooltip("实际移动速度达到此值时切换为眩晕图，包括被动碰撞与接力。")]
+        [SerializeField, Min(0.01f)] private float dizzyEnterSpeed = 0.2f;
+        [Tooltip("速度低于此值时恢复普通图，避免临界速度附近频繁切换。")]
+        [SerializeField, Min(0f)] private float dizzyExitSpeed = 0.1f;
+
+        [Header("半透明阵营圆环")]
+        [SerializeField] private bool showTeamRing = true;
+        [Tooltip("圆环外径相对角色图片最长边的比例。")]
+        [SerializeField, Range(1.05f, 1.8f)] private float teamRingSizeRatio = 1.25f;
+        [SerializeField] private Color playerRingColor = new Color(0.16f, 0.70f, 1f, 0.55f);
+        [SerializeField] private Color enemyRingColor = new Color(1f, 0.25f, 0.36f, 0.55f);
+        private UnitTeamRing teamRing;
+
+        private bool selectedForDrag, movingVisual;
+        private SpriteRenderer cachedVisual;
+        private SpriteRenderer[] placeholderEyes;
+        private bool[] placeholderEyeStates;
+        private Sprite fittedSprite;
+        private float fittedDiameter;
+        private Vector3 fittedParentScale;
+        private Vector2 fittedOffset;
+        public UnitVisualState VisualState { get; private set; }
 
         private Rigidbody2D body;
         [SerializeField, Tooltip("Runtime health. Reset from UnitData when a battle starts.")]
@@ -110,6 +139,7 @@ namespace TuanziArena
             Body.simulated = true;
             GetComponent<CircleCollider2D>().enabled = true;
             if (visual != null) visual.color = livingColor;
+            RefreshAppearance(true);
             StatsChanged?.Invoke(this);
         }
 
@@ -154,15 +184,15 @@ namespace TuanziArena
 #endif
             GetComponent<CircleCollider2D>().sharedMaterial = data.physicsMaterial;
             if (visual == null) return;
-            visual.sprite = data.sprite;
             livingColor = team == UnitTeam.Player ? data.playerColor : data.enemyColor;
-            visual.color = livingColor;
+            RefreshAppearance(true);
         }
 
         public bool TryLaunch(Vector2 impulse)
         {
             if (!CanLaunch || impulse.sqrMagnitude < 0.0001f) return false;
             Body.AddForce(impulse * data.launchMultiplier, ForceMode2D.Impulse);
+            SetSelected(false);
             return true;
         }
 
@@ -176,6 +206,7 @@ namespace TuanziArena
 #else
             Body.velocity = velocity;
 #endif
+            RefreshAppearance();
         }
 
         public Vector2 Velocity
@@ -210,11 +241,85 @@ namespace TuanziArena
             Body.velocity = Vector2.zero;
 #endif
             Body.angularVelocity = 0f;
+            RefreshAppearance();
         }
 
         public void SetSelected(bool selected)
         {
+            selectedForDrag = selected;
             if (selectionIndicator != null) selectionIndicator.enabled = selected;
+            RefreshAppearance();
+        }
+
+        private void Update() => RefreshAppearance();
+
+        // Uses velocity rather than the acting shooter: allies and enemies knocked into motion,
+        // booster launches and relay impulses all receive the same moving expression.
+        public void RefreshAppearance(bool resetToNormal = false)
+        {
+            if (visual == null || data == null || (!resetToNormal && !IsAlive)) return;
+            // Death owns the visual transform until it restores it immediately before respawning.
+            if (resetToNormal) { selectedForDrag = false; movingVisual = false; }
+            else
+            {
+                float threshold = movingVisual ? Mathf.Min(dizzyExitSpeed, dizzyEnterSpeed) : dizzyEnterSpeed;
+                movingVisual = Body.simulated && SpeedSquared > threshold * threshold;
+            }
+            VisualState = selectedForDrag ? UnitVisualState.Dragging : movingVisual ? UnitVisualState.Dizzy : UnitVisualState.Normal;
+            Sprite normal = HeadSprite != null ? HeadSprite : data.sprite;
+            Sprite desired = VisualState == UnitVisualState.Dragging && DragSprite != null ? DragSprite :
+                VisualState == UnitVisualState.Dizzy && DizzySprite != null ? DizzySprite : normal;
+            bool custom = desired != null && (desired == HeadSprite || desired == DragSprite || desired == DizzySprite);
+            visual.sprite = desired;
+            visual.color = custom ? Color.white : livingColor;
+
+            if (cachedVisual != visual)
+            {
+                cachedVisual = visual;
+                fittedSprite = null;
+                var eyes = new System.Collections.Generic.List<SpriteRenderer>();
+                foreach (SpriteRenderer child in visual.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (child != visual && (child.name == "Eye_Left" || child.name == "Eye_Right")) eyes.Add(child);
+                placeholderEyes = eyes.ToArray();
+                placeholderEyeStates = new bool[placeholderEyes.Length];
+                for (int i = 0; i < placeholderEyes.Length; i++) placeholderEyeStates[i] = placeholderEyes[i].enabled;
+            }
+            for (int i = 0; i < placeholderEyes.Length; i++)
+                if (placeholderEyes[i] != null) placeholderEyes[i].enabled = !custom && placeholderEyeStates[i];
+            FitVisual(desired);
+            if (Application.isPlaying)
+            {
+                if (teamRing == null) teamRing = GetComponent<UnitTeamRing>();
+                if (teamRing == null) teamRing = gameObject.AddComponent<UnitTeamRing>();
+                teamRing.Configure(this, showTeamRing, teamRingSizeRatio,
+                    team == UnitTeam.Player ? playerRingColor : enemyRingColor);
+            }
+        }
+
+        private void FitVisual(Sprite sprite)
+        {
+            // Never scale the physics root, even if a future prefab binds its root renderer here.
+            if (sprite == null || visual.transform == transform) return;
+            CircleCollider2D circle = GetComponent<CircleCollider2D>();
+            Vector3 rootScale = transform.lossyScale;
+            float diameter = circle.radius * 2f * Mathf.Max(Mathf.Abs(rootScale.x), Mathf.Abs(rootScale.y)) *
+                Mathf.Max(0.1f, visualSizeRatio);
+            Transform imageTransform = visual.transform;
+            Vector3 parentScale = imageTransform.parent != null ? imageTransform.parent.lossyScale : Vector3.one;
+            if (fittedSprite == sprite && Mathf.Approximately(fittedDiameter, diameter) &&
+                fittedParentScale == parentScale && fittedOffset == circle.offset) return;
+            Vector3 size = sprite.bounds.size;
+            float extent = Mathf.Max(size.x * Mathf.Abs(parentScale.x), size.y * Mathf.Abs(parentScale.y));
+            if (extent < 0.00001f) return;
+            float scale = diameter / extent;
+            imageTransform.localScale = new Vector3(scale, scale, 1f);
+            Vector3 center = transform.TransformPoint(circle.offset);
+            Vector3 localCenter = imageTransform.parent != null ? imageTransform.parent.InverseTransformPoint(center) : center;
+            Vector3 pivotCorrection = imageTransform.localRotation * Vector3.Scale(sprite.bounds.center, imageTransform.localScale);
+            Vector3 position = localCenter - pivotCorrection;
+            position.z = imageTransform.localPosition.z;
+            imageTransform.localPosition = position;
+            fittedSprite = sprite; fittedDiameter = diameter; fittedParentScale = parentScale; fittedOffset = circle.offset;
         }
 
         private void OnDisable() => SetSelected(false);

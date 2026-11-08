@@ -1,0 +1,21 @@
+角色素材与三状态验证 — 2026-11-08
+Unity 2022.3.50f1c1，复制当前 _Game 与 Scenes 到隔离工程执行 Play 检查。
+
+通过项目：
+- 当前场景六名角色的 HeadSprite / DragSprite / DizzySprite 引用全部有效。
+- 普通状态显示 HeadSprite，不再被 UnitData.sprite 覆盖；SpriteRenderer 保留素材原色，旧眼睛隐藏。
+- 选中/取消、实际发射、运动/减速的三状态切换正确。
+- 被动运动的敌方与我方角色使用同一规则，时停时保持运动表情。
+- 速度进入/退出阈值防止微小残速引起反复切换。
+- 每张状态图的最长边按碰撞体直径 × 1.15 适配，图片中心与碰撞体中心一致。
+- 切换过程中 CircleCollider2D 半径/偏移/材质、刚体质量、根节点位置/缩放均保持不变。
+- 缺失拖拽图或眩晕图时回退普通图。
+- 死亡飞出期间刷新外观不覆盖动画位置和缩放；重开/复活恢复普通图与可见性。
+- 既有 TurnAndAIChecks、CombatChecks 通过。
+
+通过标记：TUANZI_CHARACTER_STATES_PASSED / TUANZI_CHARACTER_APPEARANCE_PASSED。
+无 C# 编译错误、运行时异常或断言失败。
+已人工查看 1280×720 正常/状态对比截图，六名角色显示完整，原色正确，无旧眼睛残留。
+截图：CharacterNormalPreview.png / CharacterStatesPreview.png。
+
+本次保留用户已修改的场景、三种素材字段与贴图导入配置；未重新生成或保存场景。

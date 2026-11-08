@@ -788,9 +788,17 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DragSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: b754bc25abcb8404d8541ae48e97ce4c, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: HeadSprite
       value: 
-      objectReference: {fileID: 1603333362, guid: 3a2af77d51258cb42942b5d1b1017108, type: 3}
+      objectReference: {fileID: 21300000, guid: c84cdf7059ad4b641aee7e7d9cc27846, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DizzySprite
+      value: 
+      objectReference: {fileID: 21300000, guid: b10572418a9518c40a443e56885a61ce, type: 3}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: currentHealth
       value: 20
@@ -810,6 +818,10 @@ PrefabInstance:
     - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_Color.r
       value: 0.81886786
+      objectReference: {fileID: 0}
+    - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7783424984799513332, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_LocalScale.x
@@ -983,9 +995,17 @@ PrefabInstance:
       value: Player_Heavy
       objectReference: {fileID: 0}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DragSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: d03ff001fb40e1e43aecfa69d328f907, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: HeadSprite
       value: 
-      objectReference: {fileID: 117392124, guid: 3a2af77d51258cb42942b5d1b1017108, type: 3}
+      objectReference: {fileID: 21300000, guid: aefa49982394560428f15f0fedaf42db, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DizzySprite
+      value: 
+      objectReference: {fileID: 21300000, guid: b5d0f77ab32139647a673548a9dd53ce, type: 3}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: currentHealth
       value: 20
@@ -1005,6 +1025,10 @@ PrefabInstance:
     - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_Color.r
       value: 0.2529369
+      objectReference: {fileID: 0}
+    - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7783424984799513332, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_LocalScale.x
@@ -1403,9 +1427,17 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DragSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 4a50805780ebc994c96e8610eb36de6b, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: HeadSprite
       value: 
-      objectReference: {fileID: -1327088064, guid: 3a2af77d51258cb42942b5d1b1017108, type: 3}
+      objectReference: {fileID: 21300000, guid: 24f60d0f707491840aed0c04c6f7f2d8, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DizzySprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 43d3f0a6cdea14d4699bfce40e1c0b93, type: 3}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: currentHealth
       value: 20
@@ -1425,6 +1457,10 @@ PrefabInstance:
     - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_Color.r
       value: 0.81886786
+      objectReference: {fileID: 0}
+    - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7783424984799513332, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_LocalScale.x
@@ -1624,9 +1660,17 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DragSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 8ff55378aaf63ac41bb90fc91abe988f, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: HeadSprite
       value: 
-      objectReference: {fileID: -1229305489, guid: 3a2af77d51258cb42942b5d1b1017108, type: 3}
+      objectReference: {fileID: 21300000, guid: 73f0ed754da91c64f9c67ced5e7dbf15, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DizzySprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 76e053d13809a8c49848076f1477f46e, type: 3}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: currentHealth
       value: 20
@@ -1646,6 +1690,10 @@ PrefabInstance:
     - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_Color.r
       value: 0.81886786
+      objectReference: {fileID: 0}
+    - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1733,9 +1781,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 3ea36e510d7f55f438be9569ced8ff7f, type: 2}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DragSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 1e68dcd38616cbc4ea0e7c15df61e6e4, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: HeadSprite
       value: 
-      objectReference: {fileID: 605643770, guid: 3a2af77d51258cb42942b5d1b1017108, type: 3}
+      objectReference: {fileID: 21300000, guid: 25f5deee6bf28e942a079931cf148f98, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DizzySprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 57edd8eddbbbf1b40bd24135eebdd61c, type: 3}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: currentHealth
       value: 20
@@ -1755,6 +1811,10 @@ PrefabInstance:
     - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_Color.r
       value: 0.2529369
+      objectReference: {fileID: 0}
+    - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7783424984799513332, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_LocalScale.x
@@ -1916,9 +1976,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: f219edd405e319e4988541015a9a10e7, type: 2}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DragSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 9391d571cb8e9fd4ba1274890b68582d, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: HeadSprite
       value: 
-      objectReference: {fileID: -1982627325, guid: 3a2af77d51258cb42942b5d1b1017108, type: 3}
+      objectReference: {fileID: 21300000, guid: 84ecd04ebcfa4ef429584e70b31a0516, type: 3}
+    - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: DizzySprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 60569413807d31e49a429c6089a3a06c, type: 3}
     - target: {fileID: 5489822399988841087, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: currentHealth
       value: 20
@@ -1938,6 +2006,10 @@ PrefabInstance:
     - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_Color.r
       value: 0.2529369
+      objectReference: {fileID: 0}
+    - target: {fileID: 6085678732543098354, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7783424984799513332, guid: 080431c649bcf554ca5d98f3b5311d0c, type: 3}
       propertyPath: m_LocalScale.x

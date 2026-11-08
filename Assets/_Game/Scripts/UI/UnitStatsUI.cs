@@ -61,7 +61,7 @@ namespace TuanziArena
                     RectTransform ring = Rect("UnusedActionRing", statsCanvas.transform, new Vector2(0f, 47f), new Vector2(196f, 196f));
                     ring.SetAsFirstSibling();
                     actionRing = ring.gameObject.AddComponent<ActionRingGraphic>();
-                    actionRing.color = new Color(1f, 0.83f, 0.28f, 0.85f);
+                    actionRing.color = new Color(0.66f, 0.94f, 0.27f, 1f);
                     actionRing.raycastTarget = false;
                 }
             }
