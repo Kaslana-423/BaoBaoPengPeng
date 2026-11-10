@@ -102,6 +102,7 @@ namespace TuanziArena
             deadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, settings.countdownSeconds);
             UI.Show(LeftUnit, RightUnit, settings.countdownSeconds, RemainingTriggers);
             HideOtherUI();
+            GameAudio.Play(GameSound.Relay);
         }
 
         private void LateUpdate()
@@ -141,6 +142,7 @@ namespace TuanziArena
             UnitActor chosen = mouseButton == 0 ? LeftUnit : RightUnit;
             if (!settings.preserveVelocity) chosen.StopMotion();
             chosen.Body.AddForce(delta.normalized * Mathf.Max(0f, settings.impulse), ForceMode2D.Impulse);
+            GameAudio.Play(GameSound.Button);
             // Preserve ActiveShooter, ActiveTeam, ActionId and the six actors' action eligibility.
             Cancel();
             return true;
@@ -177,6 +179,7 @@ namespace TuanziArena
 
         public void Cancel()
         {
+            GameAudio.StopRelay();
             queued = false;
             UI?.Hide(); arrow?.Hide();
             foreach (HiddenCanvas hidden in hiddenUI.Values)

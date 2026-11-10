@@ -9,13 +9,16 @@ namespace TuanziArena
         [SerializeField] private PrototypeSession session;
         [SerializeField] private AimPreview aimPreview;
         [SerializeField] private LayerMask selectableLayers = ~0;
+        [Tooltip("拉到满力度需要的拖拽距离；也参与最大冲量计算。")]
         [SerializeField, Min(0.01f)] private float maxDragDistance = 2f;
-        [SerializeField, Min(0.01f)] private float impulsePerUnit = 5f;
+        [Tooltip("每单位拖拽距离的冲量。最大基础冲量 = Max Drag Distance × Impulse Per Unit；敌方 AI 也使用此上限。")]
+        [SerializeField, Min(0.01f)] private float impulsePerUnit = 10f;
         [SerializeField, Min(0.001f)] private float minDragDistance = 0.15f;
 
         private UnitActor selected;
         private CircleCollider2D selectedCollider;
         private Vector2 pressPosition;
+        private DragAimBubble dragBubble;
         public float MaxBaseImpulse => Mathf.Max(0.01f, maxDragDistance) * Mathf.Max(0.01f, impulsePerUnit);
 
         public void Configure(Camera camera, PrototypeSession prototypeSession, AimPreview preview)
@@ -32,6 +35,8 @@ namespace TuanziArena
             if (worldCamera != null && session != null && aimPreview != null)
             {
                 session.RegisterLaunchSettings(this);
+                dragBubble = GetComponent<DragAimBubble>();
+                if (dragBubble == null) dragBubble = gameObject.AddComponent<DragAimBubble>();
                 return;
             }
             Debug.LogError("PlayerInputController needs World Camera, Session and Aim Preview.", this);
@@ -57,8 +62,10 @@ namespace TuanziArena
 
             if (selected == null) return;
             if (!session.CanSelectUnit(selected)) { CancelAim(); return; }
+            dragBubble?.Show(selected, mouseWorld, maxDragDistance);
             Vector2 launchVector = Vector2.ClampMagnitude(selected.Body.position - mouseWorld, maxDragDistance);
             bool dragged = (mouseWorld - pressPosition).sqrMagnitude >= minDragDistance * minDragDistance;
+            GameAudio.SetCharging(this, dragged, launchVector.magnitude / Mathf.Max(.01f, maxDragDistance));
             if (dragged) aimPreview.Show(selectedCollider, launchVector, maxDragDistance);
             else aimPreview.Hide();
 
@@ -111,10 +118,12 @@ namespace TuanziArena
 
         private void CancelAim()
         {
+            GameAudio.StopCharge(this);
             if (selected != null) selected.SetSelected(false);
             selected = null;
             selectedCollider = null;
             if (aimPreview != null) aimPreview.Hide();
+            dragBubble?.Hide();
         }
 
         private void OnApplicationFocus(bool focused) { if (!focused) CancelAim(); }

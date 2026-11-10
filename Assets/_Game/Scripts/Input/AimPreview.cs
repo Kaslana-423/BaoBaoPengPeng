@@ -7,7 +7,7 @@ namespace TuanziArena
     {
         [SerializeField] private LineRenderer aimLine;
         [Tooltip("Total length of the incoming and reflected legs at full charge, in world units.")]
-        [SerializeField, Min(0.1f)] private float maxPreviewLength = 6f;
+        [SerializeField, Min(0.1f)] private float maxPreviewLength = 12f;
         [SerializeField] private LayerMask obstacleLayers = ~0;
         [SerializeField] private Color pathColor = new Color(0.95f, 1f, 1f, 0.95f);
         [SerializeField, Min(0.01f)] private float lineWidth = 0.09f;
@@ -18,12 +18,23 @@ namespace TuanziArena
         [Tooltip("Fixed length of the hint's stem, so the boosted direction is readable at any charge.")]
         [SerializeField, Min(0.1f)] private float hazardArrowLength = 0.9f;
 
+        [Header("瞄准拐点 / 终点泡泡")]
+        [SerializeField] private bool showBubbles = true;
+        [Tooltip("相对于角色碰撞半径的大小；只影响显示。")]
+        [SerializeField, Min(0.1f)] private float bubbleRadiusScale = 1.15f;
+        [SerializeField] private Color bubbleFill = new Color(0.45f, 0.9f, 1f, 0.16f);
+        [SerializeField] private Color bubbleRim = new Color(0.78f, 0.97f, 1f, 0.78f);
+        [SerializeField] private Color bubbleHighlight = new Color(1f, 1f, 1f, 0.85f);
+        [Tooltip("泡泡边框宽度，单位为世界坐标。")]
+        [SerializeField, Min(0.001f)] private float bubbleRimWidth = 0.022f;
+
         private readonly AimTrajectory trajectory = new AimTrajectory();
         private Texture2D dashTexture;
         private Material runtimeMaterial;
         private Material originalMaterial;
         private LineRenderer hazardArrow;
         private LineRenderer hazardTail;
+        private AimBubbleMarker bounceBubble, endBubble;
 
         private void Awake() => Hide();
 
@@ -51,6 +62,24 @@ namespace TuanziArena
             aimLine.textureScale = new Vector2(1f / Mathf.Max(0.05f, dashSpacing), 1f);
             aimLine.enabled = path.Length > radius + lineWidth;
             ShowHazardArrow(path);
+            ShowBubbles(path, radius);
+        }
+
+        private void ShowBubbles(AimPath path, float radius)
+        {
+            if (!showBubbles || !aimLine.enabled)
+            {
+                bounceBubble?.Hide(); endBubble?.Hide();
+                return;
+            }
+            if (bounceBubble == null) bounceBubble = new AimBubbleMarker(transform, "BounceBubble");
+            if (endBubble == null) endBubble = new AimBubbleMarker(transform, "EndBubble");
+            float size = Mathf.Max(0.05f, radius * bubbleRadiusScale);
+            endBubble.Show(path.End, size, bubbleRimWidth, bubbleFill, bubbleRim, bubbleHighlight);
+            // A head-on hit can stop the shooter at the bounce: draw one marker, not two stacked bubbles.
+            if (path.HasBounce && Vector2.Distance(path.Bounce, path.End) > size * 0.75f)
+                bounceBubble.Show(path.Bounce, size, bubbleRimWidth, bubbleFill, bubbleRim, bubbleHighlight);
+            else bounceBubble.Hide();
         }
 
         // Hazards cut the guide short, so the hint continues from the entry point along the exact exit
@@ -171,6 +200,7 @@ namespace TuanziArena
             aimLine.enabled = false;
             if (hazardArrow != null) hazardArrow.enabled = false;
             if (hazardTail != null) hazardTail.enabled = false;
+            bounceBubble?.Hide(); endBubble?.Hide();
         }
 
         private void OnDisable() => Hide();
@@ -181,6 +211,7 @@ namespace TuanziArena
                 aimLine.sharedMaterial = originalMaterial;
             Release(runtimeMaterial);
             Release(dashTexture);
+            bounceBubble?.Dispose(); endBubble?.Dispose();
         }
 
         private static void Release(Object resource)

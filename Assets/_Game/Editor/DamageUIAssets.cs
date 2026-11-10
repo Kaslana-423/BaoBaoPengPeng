@@ -27,7 +27,11 @@ namespace TuanziArena.Editor
             if (!File.Exists(numberPath)) Save(BuildNumber(settings), numberPath);
             DamageNumberView template = AssetDatabase.LoadAssetAtPath<GameObject>(numberPath).GetComponent<DamageNumberView>();
             string uiPath = Folder + "/PF_DamageFeedbackUI.prefab";
-            if (!File.Exists(uiPath)) Save(BuildUI(settings, template), uiPath);
+            if (!File.Exists(uiPath))
+            {
+                Save(BuildUI(settings, template), uiPath);
+                if (TotalDamageArtAssets.HasArtwork) TotalDamageArtAssets.Apply();
+            }
             AssetDatabase.SaveAssets();
             Debug.Log("TUANZI_DAMAGE_ASSETS_READY: DamageFeedbackSettings + PF_DamageNumber + PF_DamageFeedbackUI");
         }

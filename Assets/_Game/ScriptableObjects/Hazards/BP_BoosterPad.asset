@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BP_BoosterPad
   m_EditorClassIdentifier: 
   displayName: Hazard
-  tint: {r: 0.08443567, g: 0.6026788, b: 0.7584905, a: 0.32}
+  tint: {r: 1, g: 1, b: 1, a: 1}
   affectPlayer: 1
   affectEnemy: 1
   guaranteedSpeed: 7

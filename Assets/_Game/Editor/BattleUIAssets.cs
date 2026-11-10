@@ -21,7 +21,11 @@ namespace TuanziArena.Editor
             if (Font == null) throw new System.InvalidOperationException("Missing ZCOOLKuaiLe-Regular.ttf.");
             // Never overwrite an artist's edited prefab when the menu is run again.
             if (!File.Exists(Folder + "/PF_BattleScoreUI.prefab")) Save(BuildScore(), "PF_BattleScoreUI");
-            if (!File.Exists(Folder + "/PF_BattleResultUI.prefab")) Save(BuildResult(), "PF_BattleResultUI");
+            if (!File.Exists(Folder + "/PF_BattleResultUI.prefab"))
+            {
+                Save(BuildResult(), "PF_BattleResultUI");
+                if (BattleResultArtAssets.HasArtwork) BattleResultArtAssets.Apply();
+            }
             AssetDatabase.SaveAssets();
             Debug.Log("TUANZI_SCORE_ASSETS_READY: " + Folder);
         }
@@ -75,8 +79,8 @@ namespace TuanziArena.Editor
         private static ScoreRibbonView Ribbon(RectTransform parent)
         {
             Graphic("Shadow", parent, new Vector2(0f, -8f), new Vector2(1040f, 120f), BattleUIGraphic.Shape.Panel, new Color(0.04f, 0.14f, 0.25f, 0.3f));
-            Graphic("BlueRibbon", parent, new Vector2(-260f, 0f), new Vector2(520f, 120f), BattleUIGraphic.Shape.LeftRibbon, new Color(0.95f, 0.99f, 1f));
-            Graphic("RedRibbon", parent, new Vector2(260f, 0f), new Vector2(520f, 120f), BattleUIGraphic.Shape.RightRibbon, new Color(1f, 0.97f, 0.97f));
+            RibbonImage("BlueRibbon", parent, new Vector2(-260f, 0f), "淡蓝薰衣草渐变棋盘纹矩形");
+            RibbonImage("RedRibbon", parent, new Vector2(260f, 0f), "粉色斜纹方格背景条");
             Graphic("BlueEdge", parent, new Vector2(-268f, -49f), new Vector2(504f, 16f), BattleUIGraphic.Shape.LeftRibbon, new Color(0.64f, 0.86f, 0.98f));
             Graphic("RedEdge", parent, new Vector2(268f, -49f), new Vector2(504f, 16f), BattleUIGraphic.Shape.RightRibbon, new Color(1f, 0.73f, 0.79f));
             Label("PlayerLabel", parent, new Vector2(-355f, 39f), new Vector2(240f, 32f), "我方", 25, Blue);
@@ -141,6 +145,16 @@ namespace TuanziArena.Editor
             image.color = new Color(0.025f, 0.075f, 0.15f, alpha);
             image.raycastTarget = true;
             return rect;
+        }
+
+        private static void RibbonImage(string name, Transform parent, Vector2 position, string spriteName)
+        {
+            Image image = Rect(name, parent, position, new Vector2(520f, 120f)).gameObject.AddComponent<Image>();
+            image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Folder + "/Tuanzi_UI_4_Sprites/" + spriteName + ".png");
+            image.color = Color.white;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.raycastTarget = false;
         }
 
         private static BattleUIGraphic Graphic(string name, Transform parent, Vector2 position, Vector2 size,

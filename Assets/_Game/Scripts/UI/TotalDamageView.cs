@@ -12,6 +12,9 @@ namespace TuanziArena
         [SerializeField] private DamageBurstGraphic burst;
         [SerializeField] private Image sweep;
         [SerializeField] private BattleUIGraphic[] stars;
+        [Header("总伤害面板素材")]
+        [SerializeField] private Image artwork;
+        [SerializeField] private Sprite playerArtwork, enemyArtwork;
         private DamageFeedbackSettings settings;
         private UnitTeam team;
         private int target;
@@ -32,12 +35,23 @@ namespace TuanziArena
             settings = style;
             ((RectTransform)transform).anchoredPosition = style.totalPosition;
             transform.localScale = Vector3.one * style.totalScale;
-            panel.color = style.panelColor;
+            if (panel != null) panel.color = style.panelColor;
             if (style.labelFont != null) title.font = style.labelFont;
             DamageNumberView.Style(number, numberOutline, style.numberFont, style.totalFontSize,
                 style.totalNumberColor, style.totalOutlineWidth, style.totalOutlineColor);
+            if (number.resizeTextForBestFit)
+            {
+                number.resizeTextMaxSize = style.totalFontSize;
+                number.resizeTextMinSize = Mathf.Min(18, style.totalFontSize);
+            }
             RefreshTitle();
             RefreshVisibility();
+        }
+
+        public void ConfigureArtwork(Image background, Sprite player, Sprite enemy)
+        {
+            artwork = background; playerArtwork = player; enemyArtwork = enemy;
+            RefreshTitle();
         }
 
         public void BeginAction(UnitTeam actingTeam)
@@ -64,6 +78,18 @@ namespace TuanziArena
         {
             title.text = team == UnitTeam.Player ? "我方 · 总伤害" : "敌方 · 总伤害";
             title.color = team == UnitTeam.Player ? new Color(0.57f, 0.88f, 1f) : new Color(1f, 0.62f, 0.71f);
+            Sprite sprite = team == UnitTeam.Player ? playerArtwork : enemyArtwork;
+            bool hasArtwork = artwork != null && sprite != null;
+            title.gameObject.SetActive(!hasArtwork);
+            if (artwork != null)
+            {
+                artwork.gameObject.SetActive(hasArtwork);
+                artwork.sprite = sprite;
+                artwork.color = Color.white;
+            }
+            if (panel != null) panel.gameObject.SetActive(!hasArtwork);
+            if (settings != null)
+                numberOutline.effectColor = team == UnitTeam.Player ? settings.totalOutlineColor : settings.enemyTotalOutlineColor;
         }
 
         public void SetTotal(int value)
@@ -89,7 +115,8 @@ namespace TuanziArena
             tint.a *= flash * settings.flashIntensity;
             burst.color = tint;
             burst.SetPhase(progress);
-            sweep.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-145f, 145f, progress), 0f);
+            float sweepExtent = ((RectTransform)sweep.transform.parent).rect.width * .5f + sweep.rectTransform.rect.width;
+            sweep.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-sweepExtent, sweepExtent, progress), 0f);
             tint.a *= 0.65f;
             sweep.color = tint;
             for (int i = 0; i < stars.Length; i++)

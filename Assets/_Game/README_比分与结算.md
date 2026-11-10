@@ -11,7 +11,7 @@
 - 无击杀的行动直接换边。非获胜得分动画结束后，恢复原来的时间倍率并进入应当行动的一方；每六个角色各用一次才开启下一大轮。
 - **先达到 6 分的一方获胜**。达到六分时锁定胜方，停止继续计分/碰撞伤害；当前运动收尾后先展示比分，再弹出胜利或失败界面。游戏保持暂停，不再开启下一行动或大轮。
 - 比分弹出、收回、结算期间，我方行动圆环隐藏，鼠标发射和敌人 AI 均锁定。
-- “再来一局”在当前场景重开：比分归零、满血、回到初始出生点、行动次数清空、大轮回到 1、我方先手。保留已选 AI 难度和当前发射力度配置。
+- “再来一局”随机加载另外一张战斗地图，保证与上一局不同：比分归零、满血、新地图出生点、行动次数清空、大轮回到 1、我方先手。保留已选 AI 难度，场景布局与发射配置使用新地图配置，BGM 自动平滑切换。
 
 ## 可单独编辑的 UI 资产
 
@@ -28,7 +28,9 @@
 
 Canvas 使用 1280×720 参考分辨率和 Expand 缩放，适配横屏和竖屏，顶部 HUD 考虑屏幕安全区域。常驻比分不拦截鼠标，弹窗/结算遮罩拦截点击。
 
-图形为代码绘制的双色条带、团子标记和星星，无需额外图片。中文使用开源 **站酷快乐体 ZCOOL KuaiLe**；字体及 SIL OFL 许可保存在 `_Game/Art/Fonts/`，可替换预制体 Text 的 Font。
+`BlueRibbon` 和 `RedRibbon` 已改为标准 UGUI `Image`，分别使用 `Tuanzi_UI_4_Sprites/淡蓝薰衣草渐变棋盘纹矩形.png` 和 `Tuanzi_UI_4_Sprites/粉色斜纹方格背景条.png`。顶部 HUD 与得分弹窗中的两组背景均已替换；在预制体对应节点的 **Image > Source Image** 中直接换图即可。Color 保持白色以显示素材原色，图片按原有矩形尺寸铺满，不拦截鼠标。
+
+比分条的其余边条、团子标记和星星仍沿用原有绘制方式。独立结算界面已换为 `UI/ResultArt` 中的透明图片：胜利为蓝色字样、蓝紫顶栏，失败为红色字样、红色顶栏；实际比分继续由 Text 更新。详见 `README_结算素材.md`。中文使用开源 **站酷快乐体 ZCOOL KuaiLe**，结算数字使用 **Lilita One**；字体及许可保存在 `_Game/Art/Fonts/`。
 
 ## 脚本职责与接口
 
@@ -36,7 +38,8 @@ Canvas 使用 1280×720 参考分辨率和 Expand 缩放，适配横屏和竖屏
 - `GameFlowController`：新增 `ScorePresentation`、`BattleEnded` 两个状态，避免动画期间 AI 抢先行动。
 - `BattleScoreUI`：顶部比分和得分动画；`ScoreRibbonView`：数字和六个团子标记。
 - `BattleResultUI`：独立结算视图，可用 `Show(bool playerWon, int player, int enemy)` 预览不同结果，用 `Hide()` 隐藏。单独调用视图不会修改比赛状态或时间。
-- `PrototypeSession.RestartBattle()`：重开接口，已绑定结算按钮。
+- `PrototypeSession.RestartOnAnotherMap()`：结算按钮使用的换图重开接口，从 `GameMusicSettings.Battles` 中排除当前场景后随机选择。
+- `PrototypeSession.RestartBattle()`：保留给调试与验证使用的本地图原地重置接口。
 - `session.Flow.Score.ScoreChanged(int player, int enemy)`：每次有效得分后通知。
 - `session.Flow.Score.BattleFinished(UnitTeam winner)`：进入胜负结算时通知一次。
 

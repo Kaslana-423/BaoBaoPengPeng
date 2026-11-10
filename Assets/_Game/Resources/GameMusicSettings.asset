@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e12971effde4e9285721043c7d633c1, type: 3}
+  m_Name: GameMusicSettings
+  m_EditorClassIdentifier: 
+  masterVolume: 0.5
+  mute: 0
+  crossfadeSeconds: 1
+  startMenu:
+    scenePath: Assets/Scenes/SC_Start.unity
+    clip: {fileID: 8300000, guid: 30b24036f12169443a8db1e08f42a94e, type: 3}
+    volume: 1
+  battles:
+  - scenePath: Assets/Scenes/SC_Battle.unity
+    clip: {fileID: 8300000, guid: ed45fc59bbd7e5b4ba0d9d4364c6457b, type: 3}
+    volume: 1
+  - scenePath: Assets/Scenes/SC_Battle 2.unity
+    clip: {fileID: 8300000, guid: a69dbb0c9e06d57459aa59eeff44589c, type: 3}
+    volume: 1
+  - scenePath: Assets/Scenes/SC_Battle 3.unity
+    clip: {fileID: 8300000, guid: d9b9c09e38dd451459755907ccd51e88, type: 3}
+    volume: 1

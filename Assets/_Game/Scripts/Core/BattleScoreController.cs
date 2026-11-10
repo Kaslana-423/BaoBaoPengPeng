@@ -72,7 +72,7 @@ namespace TuanziArena
             if (ResultUI == null && resultPrefab != null) ResultUI = Instantiate(resultPrefab, transform);
             if (ScoreUI == null || ResultUI == null)
                 Debug.LogError("Missing battle UI prefabs. Run Tools > Tuanzi > Create Score UI Assets.", this);
-            if (ResultUI != null) ResultUI.BindRestart(session.RestartBattle);
+            if (ResultUI != null) ResultUI.BindRestart(session.RestartOnAnotherMap);
         }
 
         internal void PresentAction(UnitTeam actingTeam)

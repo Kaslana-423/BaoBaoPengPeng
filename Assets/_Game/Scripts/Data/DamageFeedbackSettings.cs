@@ -35,6 +35,8 @@ namespace TuanziArena
         public Color totalNumberColor = new Color(1f, 0.85f, 0.22f);
         [Range(0f, 8f)] public float totalOutlineWidth = 2f;
         public Color totalOutlineColor = new Color(0.20f, 0.10f, 0.25f);
+        [Tooltip("敌方行动总伤害数字的描边颜色；我方使用 Total Outline Color。")]
+        public Color enemyTotalOutlineColor = new Color(0.43f, 0.07f, 0.20f);
         public Color panelColor = new Color(0.08f, 0.15f, 0.26f, 0.96f);
 
         [Header("总伤害 · 闪光背景")]

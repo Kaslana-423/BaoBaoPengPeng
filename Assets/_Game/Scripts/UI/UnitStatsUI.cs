@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 namespace TuanziArena
 {
@@ -9,18 +10,24 @@ namespace TuanziArena
     {
         [SerializeField] private UnitActor owner;
         [SerializeField] private Canvas statsCanvas;
-        [SerializeField] private Text attackText;
-        [SerializeField] private Text healthText;
+        [SerializeField] private TMP_Text attackText;
+        [SerializeField] private TMP_Text healthText;
         [SerializeField] private Vector2 localOffset = new Vector2(0f, -0.65f);
         [SerializeField] private ActionRingGraphic actionRing;
+        [Header("攻击力 / 血量底框")]
+        [SerializeField] private Image attackBadge, healthBadge;
+        [SerializeField] private Sprite playerBadgeSprite, enemyBadgeSprite;
+        [Header("Q版 TMP 数字 / 阵营描边材质")]
+        [SerializeField] private TMP_FontAsset numberFont;
+        [SerializeField] private Material playerNumberMaterial, enemyNumberMaterial;
         private UnitActor subscribedOwner;
         private TurnManager turns;
         private TurnManager subscribedTurns;
         private GameFlowController flow;
         private GameFlowController subscribedFlow;
 
-        public Text AttackText => attackText;
-        public Text HealthText => healthText;
+        public TMP_Text AttackText => attackText;
+        public TMP_Text HealthText => healthText;
         public bool IsActionIndicatorVisible => actionRing != null && actionRing.gameObject.activeSelf;
         public ActionRingGraphic ActionRing => actionRing;
 
@@ -52,6 +59,15 @@ namespace TuanziArena
                 healthText = Badge("Health", root.transform, 37f, 78f,
                     StatIconGraphic.Shape.Heart, new Color(1f, 0.28f, 0.4f));
             }
+            if (attackBadge == null) attackBadge = statsCanvas.transform.Find("AttackBadge")?.GetComponent<Image>();
+            if (healthBadge == null) healthBadge = statsCanvas.transform.Find("HealthBadge")?.GetComponent<Image>();
+            if (attackText == null) attackText = statsCanvas.transform.Find("AttackBadge")?.GetComponentInChildren<TMP_Text>(true);
+            if (healthText == null) healthText = statsCanvas.transform.Find("HealthBadge")?.GetComponentInChildren<TMP_Text>(true);
+            if (playerBadgeSprite == null) playerBadgeSprite = Resources.Load<Sprite>("UI/Blue-ui");
+            if (enemyBadgeSprite == null) enemyBadgeSprite = Resources.Load<Sprite>("UI/Red-ui");
+            if (numberFont == null) numberFont = Resources.Load<TMP_FontAsset>("Fonts/Fredoka-Numbers SDF");
+            if (playerNumberMaterial == null) playerNumberMaterial = Resources.Load<Material>("Fonts/Fredoka-Player");
+            if (enemyNumberMaterial == null) enemyNumberMaterial = Resources.Load<Material>("Fonts/Fredoka-Enemy");
             if (actionRing == null)
             {
                 Transform existing = statsCanvas.transform.Find("UnusedActionRing");
@@ -120,6 +136,12 @@ namespace TuanziArena
         private void Refresh(UnitActor unit)
         {
             if (unit == null) return;
+            Sprite badgeSprite = unit.Team == UnitTeam.Player ? playerBadgeSprite : enemyBadgeSprite;
+            SetBadgeSprite(attackBadge, badgeSprite);
+            SetBadgeSprite(healthBadge, badgeSprite);
+            Material numberMaterial = unit.Team == UnitTeam.Player ? playerNumberMaterial : enemyNumberMaterial;
+            ApplyNumberStyle(attackText, numberMaterial);
+            ApplyNumberStyle(healthText, numberMaterial);
             if (attackText != null) attackText.text = unit.AttackPower.ToString();
             if (healthText != null)
             {
@@ -130,25 +152,48 @@ namespace TuanziArena
             RefreshActionIndicator();
         }
 
-        private static Text Badge(string name, Transform parent, float x, float width,
+        public void ConfigureNumberStyle(TMP_FontAsset font, Material player, Material enemy)
+        {
+            numberFont = font; playerNumberMaterial = player; enemyNumberMaterial = enemy;
+            Refresh(owner);
+        }
+
+        private void ApplyNumberStyle(TMP_Text label, Material material)
+        {
+            if (label == null) return;
+            if (numberFont != null && label.font != numberFont) label.font = numberFont;
+            // Swap presets without editing the shared font material: enemy colors cannot tint allies.
+            if (material != null && label.fontSharedMaterial != material) label.fontSharedMaterial = material;
+            label.raycastTarget = false;
+        }
+
+        private static TMP_Text Badge(string name, Transform parent, float x, float width,
             StatIconGraphic.Shape icon, Color iconColor)
         {
             RectTransform panel = Rect(name + "Badge", parent, new Vector2(x, 0f), new Vector2(width, 36f));
-            panel.gameObject.AddComponent<StatIconGraphic>().Configure(StatIconGraphic.Shape.Badge,
-                new Color(0.06f, 0.19f, 0.31f));
+            Image background = panel.gameObject.AddComponent<Image>();
+            background.color = Color.white;
+            background.raycastTarget = false;
             RectTransform image = Rect(name + "Icon", panel, new Vector2(-width / 2f + 17f, 1f), new Vector2(24f, 25f));
             image.gameObject.AddComponent<StatIconGraphic>().Configure(icon, iconColor);
             RectTransform label = Rect(name + "Value", panel, new Vector2(14f, 0f), new Vector2(width - 32f, 34f));
-            Text text = label.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            TMP_Text text = label.gameObject.AddComponent<TextMeshProUGUI>();
             text.fontSize = 26;
-            text.fontStyle = FontStyle.Bold;
-            text.alignment = TextAnchor.MiddleCenter;
+            text.fontStyle = FontStyles.Normal;
+            text.alignment = TextAlignmentOptions.Center;
             text.color = Color.white;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
             text.raycastTarget = false;
             return text;
+        }
+
+        private static void SetBadgeSprite(Image badge, Sprite sprite)
+        {
+            if (badge == null) return;
+            badge.sprite = sprite;
+            badge.color = Color.white;
+            badge.raycastTarget = false;
         }
 
         private static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)

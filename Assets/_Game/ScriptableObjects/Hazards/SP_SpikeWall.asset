@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SP_SpikeWall
   m_EditorClassIdentifier: 
   displayName: Hazard
-  tint: {r: 0.52, g: 0.12, b: 0.16, a: 0.42}
+  tint: {r: 1, g: 1, b: 1, a: 1}
   affectPlayer: 1
   affectEnemy: 1
   damage: 8

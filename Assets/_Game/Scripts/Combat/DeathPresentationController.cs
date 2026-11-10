@@ -51,6 +51,7 @@ namespace TuanziArena
         {
             if (unit == null || unit.IsAlive) yield break;
             CurrentUnit = unit;
+            GameAudio.Play(GameSound.Death);
             currentVisual = unit.GetComponent<UnitDeathVisual>();
             if (currentVisual == null) currentVisual = unit.gameObject.AddComponent<UnitDeathVisual>();
             currentVisual.Prepare();

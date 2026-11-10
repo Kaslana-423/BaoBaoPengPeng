@@ -32,8 +32,8 @@
 | Maximum Numbers | 同屏飘字上限，超出时复用最早的数字，避免持续创建对象 |
 | Total Position / Total Scale | 总伤害面板相对屏幕安全区域顶部中心的位置与缩放 |
 | Total Font Size / Total Number Color | 总伤害数值的字号与颜色 |
-| Total Outline Width / Total Outline Color | 总伤害数字独立的描边粗细与颜色 |
-| Label Font / Panel Color | 中文标题字体、面板背景颜色 |
+| Total Outline Width / Total Outline Color / Enemy Total Outline Color | 总伤害数字描边粗细、我方描边颜色、敌方描边颜色 |
+| Label Font / Panel Color | 旧版备用面板的中文字体和背景颜色；使用图片素材时标题与底色来自图片 |
 | Enable Flashes / Flash Color / Flash Duration / Flash Intensity | 闪光开关、颜色、时长与强度 |
 | Total Punch Scale | 总伤害面板受到命中时的弹跳幅度 |
 | Show Floating Numbers / Show Total Damage | 分别开关飘字与总伤害面板 |
@@ -41,6 +41,10 @@
 这些参数可在运行时通过 Inspector 观察调整效果。字体与描边由配置资产统一应用；修改字体请改这里，不要只改预制体 Text 的 Font。
 
 ## 独立 UI 资产
+
+- `_Game/Resources/UI/TotalDamageArt/TotalDamagePlayer.png`、`TotalDamageEnemy.png`：蓝色我方与粉色敌方图片素材，沿用参考图的棋盘纹、花朵、云朵和金色星芒。图片不包含固定数字，中央金色数字始终读取实际总伤害。
+- `PF_DamageFeedbackUI → SafeArea/TotalDamage → TotalDamageView` 的 `Player Artwork / Enemy Artwork` 可替换两张图片；图片标题已包含在素材里，旧标题和程序背景会隐藏。预制体面板大小为 300 × 103，位置和整体缩放仍由 `DamageFeedbackSettings` 的 `Total Position / Total Scale` 控制。
+- `Tools > Tuanzi > Apply Total Damage Artwork`：重新导入两张素材并设置总伤害预制体，执行时会应用默认图片布局。
 
 - `_Game/Resources/UI/PF_DamageNumber.prefab`：单个飘字，包含 Text、Outline、CanvasGroup。
 - `_Game/Resources/UI/PF_DamageFeedbackUI.prefab`：飘字画布与总伤害面板。背景扫光在 `SafeArea/TotalDamage/Punch/ShineClip`，星光为 `Sparkle_*`，放射光为 `Burst`。

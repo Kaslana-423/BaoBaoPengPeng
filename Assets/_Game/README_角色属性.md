@@ -45,15 +45,25 @@
 ```text
 PF_DangoUnit
 └── UnitStatsUI                 World Space Canvas，缩放 0.01
-    ├── AttackBadge             深蓝底框
+    ├── AttackBadge             我方 Blue-ui / 敌方 Red-ui 图片底框
     │   ├── AttackIcon          黄色闪电，白描边
-    │   └── AttackValue         白色攻击力数字
-    └── HealthBadge             深蓝底框
+    │   └── AttackValue         TMP 攻击力数字
+    └── HealthBadge             我方 Blue-ui / 敌方 Red-ui 图片底框
         ├── HealthIcon          红色爱心，白描边
-        └── HealthValue         当前血量数字
+        └── HealthValue         TMP 当前血量数字
 ```
 
-图标与卡片由 StatIconGraphic 生成 UI 网格，无需外部贴图。数字使用 Unity 内置字体。UnitStatsUI 的 Local Offset 默认 (0,-0.65)，控制生成 UI 时相对角色的位置；已有 UI 可直接调整 UnitStatsUI 子对象的 Transform。血量低于或等于 30% 时数字变黄。
+两种底框使用 `Resources/UI/Blue-ui.png` 和 `Red-ui.png`，运行时根据 UnitActor 阵营自动切换。攻击力和血量改用 TextMeshPro，数字字体为圆润粗体 Fredoka SemiBold；我方蓝色描边，敌方红色描边。已有图标和 RectTransform 布局保留，血量低于或等于 30% 时数字填色仍会变黄。
+
+在 `PF_DangoUnit` 根节点的 `UnitStatsUI` 中，可调整 `Number Font`、`Player Number Material`、`Enemy Number Material`，以及 `Player Badge Sprite / Enemy Badge Sprite`。攻击力与血量的文本引用类型是 `TMP_Text`，可直接拖入 TextMeshProUGUI 组件。已有 UI 的位置在子节点 RectTransform 中调整；`Local Offset` 只控制自动生成 UI 时的位置。
+
+字体与描边素材位于 `Assets/_Game/Resources/Fonts/`：
+
+- `Fredoka-Numbers SDF.asset`：已预烘焙数字的 TMP 字体资产，打包后无需临时生成字形。
+- `Fredoka-Player.mat`：我方数字材质，在 Inspector 的 **Outline → Color / Thickness** 调整描边颜色和粗细。
+- `Fredoka-Enemy.mat`：敌方数字材质，使用独立红色描边，修改不会影响我方。
+
+两份材质的描边粗细默认均为 **0.22**。字号在 `AttackValue / HealthValue` 的 TMP 组件中调整；启用 Auto Size 时用 Max 设置最大字号。`Tools > Tuanzi > Apply Unit TMP Number Style` 可补建缺失字体/材质并重新绑定预制体，已有材质颜色不会被覆盖。
 
 现有场景通过共用 Prefab 自动获得 UI，无需重建场景。运行时也会为缺少 UI/碰撞转发组件的场景角色补齐组件。以后重新生成场景，场景搭建工具同样会创建这些内容。
 

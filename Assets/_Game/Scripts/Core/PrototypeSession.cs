@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace TuanziArena
 {
@@ -16,6 +17,7 @@ namespace TuanziArena
 
         private float quietTime;
         private float elapsed;
+        private bool changingScene;
         public bool IsResolving { get; private set; }
         public bool CanSelect => !IsResolving && Time.timeScale > 0f && isActiveAndEnabled &&
             gameFlow != null && gameFlow.State == BattleState.PlayerSelect;
@@ -44,9 +46,49 @@ namespace TuanziArena
 
         public void RegisterLaunchSettings(PlayerInputController source) => launchSettingsSource = source;
 
-        // Restart in place: works with the current scene even when it is not in Build Settings.
+        // Result-screen rematch: reload a different map so units, hazards and score all start fresh.
+        public void RestartOnAnotherMap()
+        {
+            if (changingScene) return;
+            var musicSettings = Resources.Load<GameMusicSettings>("GameMusicSettings");
+            if (musicSettings == null || !musicSettings.TryPickBattle(out string nextScene, gameObject.scene.path))
+            {
+                Debug.LogError("无法开始下一局：GameMusicSettings 的 Battles 中需要至少一张与当前不同、且已加入 Build Settings 的地图。", this);
+                return;
+            }
+
+            AsyncOperation loading;
+            try { loading = SceneManager.LoadSceneAsync(nextScene, LoadSceneMode.Single); }
+            catch (System.Exception error)
+            {
+                Debug.LogError("下一局地图加载失败：" + error.Message, this);
+                return;
+            }
+            if (loading == null) return;
+            AIDifficulty nextDifficulty = gameFlow != null ? gameFlow.Difficulty : AIDifficulty.Medium;
+            loading.completed += _ =>
+            {
+                Scene scene = SceneManager.GetSceneByPath(nextScene);
+                if (!scene.IsValid() || !scene.isLoaded) return;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                    foreach (GameFlowController nextFlow in root.GetComponentsInChildren<GameFlowController>())
+                        nextFlow.SetDifficulty(nextDifficulty);
+            };
+            changingScene = true;
+            if (gameFlow != null && gameFlow.Score != null && gameFlow.Score.ResultUI != null)
+                gameFlow.Score.ResultUI.RestartButton.interactable = false;
+            GameAudio.StopBattleSounds();
+            Relay?.Cancel();
+            respawnController?.CancelPending();
+            GetComponent<ImpactFeedback>()?.CancelFeedback();
+            Time.timeScale = 1f;
+            // GameMusic stays alive and crossfades when the new active scene arrives.
+        }
+
+        // In-place reset remains available for debug/tools and gameplay validation.
         public void RestartBattle()
         {
+            GameAudio.StopBattleSounds();
             Relay?.Cancel();
             respawnController?.CancelPending();
             GetComponent<ImpactFeedback>()?.CancelFeedback();

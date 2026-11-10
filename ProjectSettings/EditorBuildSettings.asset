@@ -6,6 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/SC_Start.unity
+    guid: 2c6140c21498370408b6a317c96fe093
+  - enabled: 1
+    path: Assets/Scenes/SC_Battle.unity
+    guid: 520aa2038f92f8b4c8de2953c9ef8673
+  - enabled: 1
+    path: Assets/Scenes/SC_Battle 2.unity
+    guid: a460afe02031105448e1596b7b1335aa
+  - enabled: 1
+    path: Assets/Scenes/SC_Battle 3.unity
+    guid: 6f6a0c356804abe40abba4544e198b21
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 2cda990e2423bbf4892e6590ba056729
   m_configObjects: {}
