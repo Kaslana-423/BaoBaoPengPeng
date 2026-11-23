@@ -41,6 +41,7 @@ namespace TuanziArena
             if (settings == null) settings = Resources.Load<GameAudioSettings>("GameAudioSettings");
             button = Source("Button"); charge = Source("Charge"); relay = Source("Relay"); result = Source("Result");
             death = Source("Death");
+            button.ignoreListenerPause = true;
             charge.loop = true;
             for (int i = 0; i < impacts.Length; i++) impacts[i] = Source("Impact_" + i);
             SceneManager.sceneLoaded += SceneLoaded;

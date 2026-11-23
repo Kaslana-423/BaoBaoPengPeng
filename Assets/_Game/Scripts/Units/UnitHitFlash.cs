@@ -36,7 +36,7 @@ namespace TuanziArena
         private void LateUpdate()
         {
             if (!IsFlashing) return;
-            age += Time.unscaledDeltaTime;
+            age += BattlePause.DeltaTime;
             if (age >= duration || source == null) { Clear(); return; }
             Refresh();
         }

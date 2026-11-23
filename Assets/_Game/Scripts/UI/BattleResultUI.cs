@@ -47,7 +47,7 @@ namespace TuanziArena
 
         private void Restart()
         {
-            if (!restartButton.interactable) return;
+            if (BattlePause.InputBlocked || !restartButton.interactable) return;
             GameAudio.Play(GameSound.Button);
             restart?.Invoke();
         }
@@ -93,13 +93,13 @@ namespace TuanziArena
         private IEnumerator AnimateIn()
         {
             float duration = Mathf.Max(0.05f, enterSeconds);
-            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < duration; t += BattlePause.DeltaTime)
             {
                 float p = Mathf.Clamp01(t / duration), back = BattleScoreUI.EaseOutBack(p);
                 card.anchoredPosition = new Vector2(0f, Mathf.LerpUnclamped(-100f, 0f, back));
                 card.localScale = Vector3.one * Mathf.LerpUnclamped(0.7f, 1f, back);
                 fade.alpha = Mathf.Clamp01(p * 2f);
-                yield return null;
+                yield return BattlePause.NextFrame();
             }
             card.anchoredPosition = Vector2.zero;
             card.localScale = Vector3.one;

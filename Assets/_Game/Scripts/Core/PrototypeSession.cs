@@ -32,7 +32,13 @@ namespace TuanziArena
         public event System.Action<UnitActor, int> ActionStarted;
         public event System.Action ActionEnded;
 
-        private void Awake() { BindCombat(); BindRespawns(); BindFlow(); BindHazards(); BindRelay(); }
+        private void Awake()
+        {
+            BindCombat(); BindRespawns(); BindFlow(); BindHazards(); BindRelay();
+            var exitPrefab = Resources.Load<BattleExitUI>("UI/PF_BattleExitUI");
+            if (exitPrefab != null) Instantiate(exitPrefab, transform);
+            else Debug.LogError("Missing UI/PF_BattleExitUI. Run Tools > Tuanzi > Create Battle Exit UI.", this);
+        }
 
         public void Configure(UnitActor[] sceneUnits)
         {

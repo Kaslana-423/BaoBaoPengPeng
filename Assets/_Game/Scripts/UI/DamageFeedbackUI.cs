@@ -89,9 +89,9 @@ namespace TuanziArena
         {
             if (settings == null) return;
             ApplyStyle();
-            total.Tick(Time.unscaledDeltaTime);
+            total.Tick(BattlePause.DeltaTime);
             for (int i = active.Count - 1; i >= 0; i--)
-                if (!settings.showFloatingNumbers || !RefreshNumber(active[i], Time.unscaledDeltaTime)) Recycle(i);
+                if (!settings.showFloatingNumbers || !RefreshNumber(active[i], BattlePause.DeltaTime)) Recycle(i);
         }
 
         private bool RefreshNumber(DamageNumberView view, float delta)

@@ -1,0 +1,7 @@
+{
+    "name": "TuanziArena",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ]
+}

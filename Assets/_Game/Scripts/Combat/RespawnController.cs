@@ -64,6 +64,7 @@ namespace TuanziArena
 
         public void ProcessPendingRespawns()
         {
+            if (BattlePause.IsOpen) return;
             if (Application.isPlaying)
             {
                 if (isActiveAndEnabled && pending.Count > 0 && routine == null)
@@ -93,7 +94,7 @@ namespace TuanziArena
         {
             presentation.BeginBatch();
             // Yield once so the coroutine handle exists even when all queued actors were removed.
-            yield return null;
+            yield return BattlePause.NextFrame();
             while (pending.Count > 0)
             {
                 PendingRespawn item = pending.Dequeue();
@@ -120,9 +121,9 @@ namespace TuanziArena
         {
             // PrototypeSession has already cleared ActiveTeam/IsResolving and stopped all bodies.
             // No old-action damage or new input is allowed during this delay or the respawn batch.
-            while (IsPresenting) yield return null;
+            while (IsPresenting) yield return BattlePause.NextFrame();
             presentation.BeginBatch();
-            yield return new WaitForSecondsRealtime(presentation.RespawnDelay);
+            yield return BattlePause.Delay(presentation.RespawnDelay);
             bool reportedBlocked = false;
             while (waiting.Count > 0)
             {
@@ -147,7 +148,7 @@ namespace TuanziArena
                     queued.Remove(unit);
                     waiting.RemoveAt(i);
                 }
-                if (waiting.Count > 0) yield return new WaitForSecondsRealtime(0.2f);
+                if (waiting.Count > 0) yield return BattlePause.Delay(0.2f);
             }
             presentation.FinishBatch();
             IsWaitingForRespawn = false;

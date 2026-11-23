@@ -53,7 +53,7 @@ namespace TuanziArena
         {
             if (!Application.isPlaying || !isActiveAndEnabled || Time.timeScale <= 0f) return false;
             LoadSettings();
-            double now = Time.realtimeSinceStartupAsDouble;
+            double now = BattlePause.Now;
             bool shake = settings.enableShake && settings.shakeSeconds > 0f &&
                 relativeSpeed >= settings.minimumImpactSpeed && now >= nextShakeTime;
             bool stop = settings.enableHitStop && settings.hitStopSeconds > 0f &&
@@ -91,16 +91,18 @@ namespace TuanziArena
 
         private void Update()
         {
-            if (ownsHitStop && Time.realtimeSinceStartupAsDouble >= stopUntil) RestoreTime();
+            if (BattlePause.IsOpen) return;
+            if (ownsHitStop && BattlePause.Now >= stopUntil) RestoreTime();
         }
 
         private void LateUpdate()
         {
+            if (BattlePause.IsOpen) return;
             RemoveCameraOffset();
             if (shakeRemaining <= 0f || targetCamera == null) return;
-            shakeRemaining = Mathf.Max(0f, shakeRemaining - Time.unscaledDeltaTime);
+            shakeRemaining = Mathf.Max(0f, shakeRemaining - BattlePause.DeltaTime);
             float envelope = Mathf.Pow(shakeRemaining / shakeDuration, 2f);
-            float phase = Time.unscaledTime * settings.shakeFrequency;
+            float phase = (float)BattlePause.Now * settings.shakeFrequency;
             Vector2 noise = new Vector2(Mathf.PerlinNoise(phase, 0.31f) * 2f - 1f,
                 Mathf.PerlinNoise(0.73f, phase) * 2f - 1f);
             Vector2 offset = (impactDirection * Mathf.Cos(phase * 2f) * 0.6f + noise * 0.4f) *
@@ -113,7 +115,7 @@ namespace TuanziArena
         {
             if (!ownsHitStop) return;
             // Preserve a nonzero time scale assigned by another system while the stop was active.
-            if (Time.timeScale == 0f) Time.timeScale = previousTimeScale;
+            BattlePause.RestoreTimeScale(previousTimeScale);
             ownsHitStop = false;
         }
 

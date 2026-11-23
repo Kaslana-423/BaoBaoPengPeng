@@ -45,7 +45,7 @@ namespace TuanziArena
 
         private void Update()
         {
-            if (!session.CanSelect || !Application.isFocused)
+            if (BattlePause.InputBlocked || !session.CanSelect || !Application.isFocused)
             {
                 CancelAim();
                 return;
@@ -116,7 +116,7 @@ namespace TuanziArena
         private static bool PointerOverUI() => EventSystem.current != null &&
             EventSystem.current.IsPointerOverGameObject();
 
-        private void CancelAim()
+        public void CancelAim()
         {
             GameAudio.StopCharge(this);
             if (selected != null) selected.SetSelected(false);

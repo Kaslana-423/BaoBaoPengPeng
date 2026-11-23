@@ -31,7 +31,7 @@ namespace TuanziArena
         public bool IsBusy => queued || ownsPause;
         public int UsedThisRound { get; private set; }
         public int RemainingTriggers => Mathf.Max(0, settings.maxTriggersPerRound - UsedThisRound);
-        public float RemainingSeconds => ownsPause ? Mathf.Max(0f, (float)(deadline - Time.realtimeSinceStartupAsDouble)) : 0f;
+        public float RemainingSeconds => ownsPause ? Mathf.Max(0f, (float)(deadline - BattlePause.Now)) : 0f;
         public UnitActor LeftUnit { get; private set; }
         public UnitActor RightUnit { get; private set; }
         public Vector2 Midpoint { get; private set; }
@@ -99,7 +99,7 @@ namespace TuanziArena
             ownsPause = true; Time.timeScale = 0f;
             UsedThisRound++;
             startedFrame = Time.frameCount;
-            deadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, settings.countdownSeconds);
+            deadline = BattlePause.Now + Mathf.Max(0.1f, settings.countdownSeconds);
             UI.Show(LeftUnit, RightUnit, settings.countdownSeconds, RemainingTriggers);
             HideOtherUI();
             GameAudio.Play(GameSound.Relay);
@@ -107,6 +107,7 @@ namespace TuanziArena
 
         private void LateUpdate()
         {
+            if (BattlePause.InputBlocked) return;
             if (queued)
             {
                 if (!CanRelay(LeftUnit, RightUnit)) { Cancel(); return; }
@@ -136,7 +137,7 @@ namespace TuanziArena
         // UI/input integration: 0 = captured left actor, 1 = captured right actor.
         public bool TryChoose(int mouseButton, Vector2 mouseWorld)
         {
-            if (!IsActive || RemainingSeconds <= 0f || (mouseButton != 0 && mouseButton != 1) || !CanRelay(LeftUnit, RightUnit)) return false;
+            if (BattlePause.InputBlocked || !IsActive || RemainingSeconds <= 0f || (mouseButton != 0 && mouseButton != 1) || !CanRelay(LeftUnit, RightUnit)) return false;
             Vector2 delta = mouseWorld - Midpoint;
             if (delta.sqrMagnitude < settings.minimumAimDistance * settings.minimumAimDistance) return false;
             UnitActor chosen = mouseButton == 0 ? LeftUnit : RightUnit;
@@ -163,7 +164,8 @@ namespace TuanziArena
         {
             foreach (Canvas canvas in FindObjectsOfType<Canvas>(true))
             {
-                if (canvas.gameObject.scene != gameObject.scene || canvas.transform.IsChildOf(UI.transform)) continue;
+                if (canvas.gameObject.scene != gameObject.scene || canvas.transform.IsChildOf(UI.transform) ||
+                    canvas.GetComponentInParent<BattleExitUI>() != null) continue;
                 if (!hiddenUI.TryGetValue(canvas, out HiddenCanvas hidden))
                 {
                     CanvasGroup cover = canvas.GetComponent<CanvasGroup>();

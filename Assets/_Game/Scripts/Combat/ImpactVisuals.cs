@@ -52,7 +52,7 @@ namespace TuanziArena
         private void Update()
         {
             for (int i = active.Count - 1; i >= 0; i--)
-                if (!active[i].Tick(Time.unscaledDeltaTime)) Recycle(i);
+                if (!active[i].Tick(BattlePause.DeltaTime)) Recycle(i);
         }
 
         private void Recycle(int index)

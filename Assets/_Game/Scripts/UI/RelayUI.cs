@@ -27,7 +27,7 @@ namespace TuanziArena
             SetPortrait(leftPortrait, left); SetPortrait(rightPortrait, right);
             quota.text = "本大轮剩余 " + remaining + " 次接力";
             SetCountdown(seconds, seconds);
-            shownAt = Time.unscaledTime;
+            shownAt = (float)BattlePause.Now;
             panel.localScale = Vector3.one * 0.94f;
             canvas.enabled = true;
         }
@@ -55,7 +55,7 @@ namespace TuanziArena
         private void Update()
         {
             if (!IsVisible) return;
-            float t = Mathf.Clamp01((Time.unscaledTime - shownAt) / 0.16f);
+            float t = Mathf.Clamp01(((float)BattlePause.Now - shownAt) / 0.16f);
             panel.localScale = Vector3.one * Mathf.Lerp(0.94f, 1f, Mathf.Sin(t * Mathf.PI * 0.5f));
         }
 

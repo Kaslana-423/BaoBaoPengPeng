@@ -63,32 +63,32 @@ namespace TuanziArena
             if (zoom)
             {
                 float duration = Mathf.Max(0.01f, settings.zoomInSeconds);
-                for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+                for (float t = 0f; t < duration; t += BattlePause.DeltaTime)
                 {
                     SetCamera(Vector3.Lerp(normalPosition, focus, Ease(t / duration)),
                         Mathf.Lerp(normalSize, zoomSize, Ease(t / duration)), Mathf.Lerp(normalFov, zoomFov, Ease(t / duration)));
-                    yield return null;
+                    yield return BattlePause.NextFrame();
                 }
                 SetCamera(focus, zoomSize, zoomFov);
             }
 
             float flight = Mathf.Max(0.05f, settings.flySeconds);
             float distance = currentVisual.OffscreenDistance(targetCamera, direction, settings.flyDistance);
-            for (float t = 0f; t < flight && currentVisual != null; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < flight && currentVisual != null; t += BattlePause.DeltaTime)
             {
                 currentVisual.Animate(t / flight, direction, settings, distance);
-                yield return null;
+                yield return BattlePause.NextFrame();
             }
             currentVisual?.Animate(1f, direction, settings, distance);
             currentVisual?.Disappear();
 
             // Return the camera now; respawn belongs to the end of the whole action.
             float recovery = zoom ? Mathf.Max(0.01f, settings.cameraReturnSeconds) : 0f;
-            for (float t = 0f; t < recovery; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < recovery; t += BattlePause.DeltaTime)
             {
                 if (zoom) SetCamera(Vector3.Lerp(focus, normalPosition, Ease(t / recovery)),
                     Mathf.Lerp(zoomSize, normalSize, Ease(t / recovery)), Mathf.Lerp(zoomFov, normalFov, Ease(t / recovery)));
-                yield return null;
+                yield return BattlePause.NextFrame();
             }
             RestoreCamera();
             // Keep the body hidden until the respawn owner restores and teleports it together.

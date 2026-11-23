@@ -1,0 +1,9 @@
+{
+    "name": "TuanziArena.Tests.PlayMode",
+    "references": [
+        "TuanziArena"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

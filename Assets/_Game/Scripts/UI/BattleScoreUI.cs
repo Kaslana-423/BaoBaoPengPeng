@@ -46,14 +46,14 @@ namespace TuanziArena
             popupFade.alpha = 0f;
             popupRoot.SetActive(true);
             float duration = Mathf.Max(0.05f, enterSeconds);
-            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < duration; t += BattlePause.DeltaTime)
             {
                 float p = Mathf.Clamp01(t / duration);
                 float back = EaseOutBack(p);
                 popupPanel.anchoredPosition = new Vector2(0f, Mathf.LerpUnclamped(-600f, 0f, back));
                 popupPanel.localScale = Vector3.one * Mathf.LerpUnclamped(0.9f, 1f, back);
                 popupFade.alpha = Mathf.Clamp01(p * 3f);
-                yield return null;
+                yield return BattlePause.NextFrame();
             }
             popupPanel.anchoredPosition = Vector2.zero;
             popupPanel.localScale = Vector3.one;
@@ -61,21 +61,21 @@ namespace TuanziArena
             popupRibbon.SetScore(player, enemy);
             SetHUD(player, enemy);
             duration = Mathf.Max(0.1f, holdSeconds);
-            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < duration; t += BattlePause.DeltaTime)
             {
                 // A brief score punch after the panel lands.
                 float punch = Mathf.Sin(Mathf.Clamp01(t / 0.26f) * Mathf.PI) * 0.065f;
                 popupRibbon.transform.localScale = Vector3.one * (1f + punch);
-                yield return null;
+                yield return BattlePause.NextFrame();
             }
             popupRibbon.transform.localScale = Vector3.one;
             duration = Mathf.Max(0.05f, exitSeconds);
-            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < duration; t += BattlePause.DeltaTime)
             {
                 float p = Mathf.Clamp01(t / duration);
                 popupPanel.anchoredPosition = new Vector2(0f, -600f * p * p);
                 popupFade.alpha = 1f - p;
-                yield return null;
+                yield return BattlePause.NextFrame();
             }
             popupRoot.SetActive(false);
         }
